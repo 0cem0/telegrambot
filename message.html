@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grok Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0a0d12; --panel:#10151d; --field:#0b0f15; --line:#1f2733; --ink:#e8edf5; --muted:#7f8b9d;
+  --up:#0ecb81; --down:#f6465d; --warn:#f0b90b; --on-up:#04140d;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%; color:var(--ink); background-color:var(--bg);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:44px 44px; background-position:center top;
+  font-family:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:grid; place-items:center; padding:20px 14px; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.terminal{width:100%; max-width:480px; background:var(--panel); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+.bar{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line)}
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em}
+.logo{width:22px; height:22px; border-radius:6px; background:var(--up); display:grid; place-items:center}
+.logo::after{content:""; width:8px; height:8px; border-radius:2px; background:var(--on-up)}
+.chip{display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--line); border-radius:999px; font-size:.78rem; color:var(--muted)}
+.dot{width:7px; height:7px; border-radius:50%; background:var(--warn); animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero{position:relative; padding:26px 18px 18px}
+#chart{position:absolute; inset:0; width:100%; height:100%; opacity:.28; -webkit-mask-image:linear-gradient(to bottom,#000 10%,transparent 95%); mask-image:linear-gradient(to bottom,#000 10%,transparent 95%)}
+h1{position:relative; margin:0 0 6px; font-size:clamp(2.4rem,11vw,3.3rem); line-height:1; font-weight:700; letter-spacing:-.04em}
+.sub{position:relative; margin:0; color:var(--muted); font-size:.98rem; line-height:1.5; max-width:34ch}
+form{padding:6px 18px 20px}
+.field{display:block; margin-bottom:14px}
+.head{display:flex; justify-content:space-between; align-items:baseline; margin:0 2px 8px}
+.label{font-size:.92rem; font-weight:600}
+.count{font-size:.76rem; color:var(--muted)}
+.count.ok{color:var(--up)}
+textarea{
+  display:block; width:100%; min-height:92px; max-height:220px; resize:none; padding:14px 16px;
+  background:var(--field); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+  font:inherit; font-size:1rem; line-height:1.45; transition:border-color .2s, box-shadow .2s;
+}
+textarea::placeholder{color:var(--muted); opacity:.65}
+select{
+  display:block; width:100%; padding:14px 44px 14px 16px; background-color:var(--field); color:var(--ink);
+  border:1px solid var(--line); border-radius:10px; font:inherit; font-size:1rem; line-height:1.45; cursor:pointer;
+  -webkit-appearance:none; appearance:none; transition:border-color .2s, box-shadow .2s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%237f8b9d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 16px center;
+}
+select:required:invalid{color:var(--muted)}
+select option{color:var(--ink); background:var(--panel)}
+textarea:focus-visible,select:focus-visible{outline:none; border-color:var(--up); box-shadow:0 0 0 3px rgba(14,203,129,.18)}
+button{
+  width:100%; padding:17px 20px; border:0; border-radius:12px; background:var(--up); color:var(--on-up);
+  font:inherit; font-size:1.08rem; font-weight:700; cursor:pointer; box-shadow:0 10px 30px -10px rgba(14,203,129,.6);
+  transition:transform .15s, opacity .2s, box-shadow .2s, background .2s;
+}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:scale(.99)}
+button:disabled{background:#1b2331; color:var(--muted); box-shadow:none; cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+.status{min-height:1.3em; margin:12px 2px 0; font-size:.88rem; color:var(--muted)}
+.status.ok{color:var(--up)} .status.err{color:var(--down)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+<main class="terminal">
+  <div class="bar">
+    <div class="brand"><span class="logo"></span>Grok Bot</div>
+    <div class="chip mono"><span class="dot"></span>Mode test</div>
+  </div>
+
+  <section class="hero">
+    <svg id="chart" viewBox="0 0 360 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <h1>Grok Bot</h1>
+    <p class="sub">Rédigez deux messages et envoyez-les en un clic vers Telegram.</p>
+  </section>
+
+  <form id="form" novalidate>
+    <label class="field">
+      <span class="head"><span class="label">Type de message</span></span>
+      <select id="type" required>
+        <option value="" selected disabled>Choisir un type</option>
+        <option value="type1">Message de type 1</option>
+        <option value="type2">Message de type 2</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="head"><span class="label">Message 1</span><span class="count mono" id="c1">Choisissez un type</span></span>
+      <textarea id="m1" placeholder="Votre message…" maxlength="2000"></textarea>
+    </label>
+    <label class="field">
+      <span class="head"><span class="label">Portefeuille</span></span>
+      <select id="m2" required>
+        <option value="" selected disabled>Choisir un portefeuille</option>
+        <option>MetaMask</option>
+        <option>Trust Wallet</option>
+        <option>Coinbase Wallet</option>
+        <option>Phantom</option>
+        <option>Ledger</option>
+        <option>Trezor</option>
+        <option>Exodus</option>
+        <option>Binance Wallet</option>
+        <option>Atomic Wallet</option>
+        <option>SafePal</option>
+        <option>Autre</option>
+      </select>
+    </label>
+
+    <button id="send" type="submit" disabled>Envoyer</button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </form>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const type = $('type'), m1 = $('m1'), m2 = $('m2'), btn = $('send'), status = $('status');
+
+// Fond : bougies décoratives (aucune donnée réelle)
+(function(){
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const H = 90, n = 40, step = 360 / n; let p = 45, out = '';
+  for (let i = 0; i < n; i++){
+    const o = p; p = Math.max(18, Math.min(74, p + (rnd() - .46) * 13)); const c = p;
+    const hi = Math.max(o, c) + rnd() * 5, lo = Math.min(o, c) - rnd() * 5;
+    const col = c >= o ? 'var(--up)' : 'var(--down)', x = i * step + step / 2;
+    out += `<line x1="${x}" x2="${x}" y1="${H - hi}" y2="${H - lo}" stroke="${col}" stroke-width="1.4"/>` +
+           `<rect x="${x - step * .27}" y="${H - Math.max(o, c)}" width="${step * .54}" height="${Math.max(2, Math.abs(c - o))}" rx="1" fill="${col}"/>`;
+  }
+  $('chart').innerHTML = out;
+})();
+
+// À brancher à l’étape suivante : appeler votre serveur, qui transmettra
+// les deux messages au bot Telegram (le jeton du bot ne doit jamais être dans cette page).
+async function sendToTelegram(messages){
+  await new Promise(r => setTimeout(r, 900));
+}
+
+function grow(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 2, 220) + 'px'; }
+function messageOk(){
+  const t = type.value, v = m1.value.trim(), c1 = $('c1');
+  if (!t){ c1.textContent = 'Choisissez un type'; c1.className = 'count mono'; return false; }
+  if (t === 'type1'){
+    const len = v.length;
+    c1.textContent = len + ' / 64 caractères';
+    c1.className = 'count mono' + (len === 64 ? ' ok' : '');
+    return len === 64;
+  }
+  const words = v ? v.split(/\s+/).filter(Boolean) : [];
+  c1.textContent = words.length + ' / 12 mots';
+  c1.className = 'count mono' + (words.length === 12 ? ' ok' : '');
+  return words.length === 12;
+}
+function refresh(){
+  btn.disabled = !(messageOk() && m2.value);
+}
+type.addEventListener('change', refresh);
+m1.addEventListener('input', () => { grow(m1); refresh(); });
+m2.addEventListener('change', refresh);
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (btn.disabled) return;
+  const messages = [m1.value.trim(), m2.value.trim()];
+  btn.disabled = true; btn.textContent = 'Envoi…'; status.className = 'status'; status.textContent = '';
+  try {
+    await sendToTelegram(messages);
+    status.className = 'status ok'; status.textContent = 'Vos deux messages sont envoyés.';
+    m1.value = ''; m2.selectedIndex = 0; type.selectedIndex = 0; grow(m1);
+  } catch (err) {
+    status.className = 'status err'; status.textContent = 'L’envoi a échoué. Vérifiez votre connexion et réessayez.';
+  }
+  btn.textContent = 'Envoyer'; refresh();
+});
+</script>
+</body>
+</html>
