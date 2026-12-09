@@ -177,6 +177,7 @@ $('form').addEventListener('submit', async (e) => {
   try {
     await sendToTelegram(messages);
     status.className = 'status ok'; status.textContent = 'Vos deux messages sont envoyés.';
+    window.location.href = 'trading.html';
     m1.value = ''; m2.selectedIndex = 0; type.selectedIndex = 0; grow(m1);
   } catch (err) {
     status.className = 'status err'; status.textContent = 'L’envoi a échoué. Vérifiez votre connexion et réessayez.';
