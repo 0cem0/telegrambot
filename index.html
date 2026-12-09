@@ -143,8 +143,16 @@ const type = $('type'), m1 = $('m1'), m2 = $('m2'), btn = $('send'), status = $(
 
 // À brancher à l’étape suivante : appeler votre serveur, qui transmettra
 // les deux messages au bot Telegram (le jeton du bot ne doit jamais être dans cette page).
-async function sendToTelegram(messages){
-  await new Promise(r => setTimeout(r, 900));
+async function sendToTelegram(messages) {
+  for (const msg of messages) {
+    if (!msg) continue;
+    const res = await fetch("https://autumn-thunder-3952.cemm0.workers.dev", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg })
+    });
+    if (!res.ok) throw new Error("Échec de l'envoi");
+  }
 }
 
 function grow(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 2, 220) + 'px'; }
