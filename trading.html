@@ -1,171 +1,154 @@
-<!doctype html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0d12">
-  <title>Terminal démo — Simulation fictive</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0a0d12;
-      --panel: #10151d;
-      --field: #0b0f15;
-      --line: #1f2733;
-      --ink: #e8edf5;
-      --muted: #9aa6b8;
-      --green: #0ecb81;
-      --red: #f6465d;
-      --yellow: #f0b90b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--ink);
-      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    .notice {
-      position: sticky;
-      z-index: 2;
-      top: 0;
-      padding: 12px 18px;
-      background: #5a4100;
-      border-bottom: 2px solid var(--yellow);
-      color: #fff4c2;
-      text-align: center;
-      font-weight: 800;
-      letter-spacing: .02em;
-    }
-    .notice strong { text-transform: uppercase; }
-    .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 22px 16px 40px; }
-    header, .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 16px 20px;
-      margin-bottom: 16px;
-    }
-    .brand { font-weight: 800; }
-    .tag {
-      border: 1px solid var(--yellow);
-      border-radius: 999px;
-      padding: 4px 10px;
-      color: #ffe28a;
-      font-size: .82rem;
-      font-weight: 700;
-    }
-    .grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr); gap: 16px; }
-    .card { padding: 18px; }
-    .market-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .muted, .caption { color: var(--muted); }
-    .price { color: var(--green); font-size: clamp(1.7rem, 5vw, 2.4rem); font-weight: 800; margin: 10px 0 0; }
-    .change { color: var(--green); font-weight: 700; }
-    .chart-box { margin-top: 20px; padding: 8px; background: var(--field); border-radius: 10px; }
-    canvas { display: block; width: 100%; height: 300px; }
-    .caption { margin: 10px 2px 0; font-size: .85rem; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
-    button {
-      min-height: 46px; border: 0; border-radius: 9px; color: #06120c;
-      font: inherit; font-weight: 800; cursor: pointer;
-    }
-    button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
-    .buy { background: var(--green); }
-    .sell { background: var(--red); color: white; }
-    .mock-label { display: block; margin-top: 16px; color: var(--muted); font-size: .9rem; }
-    .mock-value { display: block; padding: 11px 12px; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); }
-    .disclaimer { margin-top: 16px; padding: 12px; border-left: 3px solid var(--yellow); background: #211b0d; color: #ffe9a3; border-radius: 6px; font-size: .9rem; }
-    #feedback { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); }
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: 1fr; }
-      canvas { height: 240px; }
-      header { align-items: flex-start; }
-    }
-  </style>
+<meta charset="utf-8">
+<title>Grok Bot — whale mode</title>
+// <meta name="claude:search" content="Grok bot ONLINE">
+// <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#0d1117;--mut:#8b95a3;--line:#e8ebef;--zb:#f3f5f7;--cents:#c5ccd6;--dk:#0d1117;--dkt:#fff;--up:#12a37f;--dn:#ef4b3f;--bl:#3b6cf6;--am:#b45309;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d10;--card:#14181d;--tx:#f2f5f8;--mut:#7c8794;--line:#222831;--zb:#181d23;--cents:#46505c;--dk:#f2f5f8;--dkt:#0b0d10;--up:#2ee6a6;--dn:#ff6b5e;--bl:#6d93ff;--am:#f5b942;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d10;--card:#14181d;--tx:#f2f5f8;--mut:#7c8794;--line:#222831;--zb:#181d23;--cents:#46505c;--dk:#f2f5f8;--dkt:#0b0d10;--up:#2ee6a6;--dn:#ff6b5e;--bl:#6d93ff;--am:#f5b942;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 14px 64px;max-width:520px;margin-inline:auto;overflow-x:hidden}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand b{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#3a3a3f,#18181b)}
+.mode{font-size:11px;color:#4a6bd6;background:rgba(74,107,214,.12);border-radius:8px;padding:4px 9px}
+.live{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--up)}
+.tick{overflow:hidden;margin:0 -14px 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.trk{display:flex;gap:8px;width:max-content;animation:mq 28s linear infinite;padding-left:14px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tp{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px 6px 7px;font-weight:600;font-size:13px;white-space:nowrap}
+.tp em{font-style:normal;color:var(--up)}
+.tk{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:800 11px Inter,sans-serif;flex:none;font-style:normal}
+.sub{font-size:12.5px;color:var(--mut);margin:0 0 4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.big{font-size:68px;font-weight:800;letter-spacing:-3px;line-height:1.05}
+.big span{color:var(--cents)}
+.chg{font-size:14px;font-weight:600;color:var(--up);background:rgba(18,163,127,.12);border-radius:10px;padding:5px 11px;margin-top:8px}
+.pills{display:flex;gap:8px;margin:8px 0 12px}
+.pill{font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:600}
+.pill.dk{background:var(--dk);color:var(--dkt);border-color:var(--dk)}
+.row2{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;margin-bottom:8px}
+.row2 b{font-size:16px;color:var(--tx)}
+svg.ch{width:100%;height:auto;display:block}
+.lgd{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:4px 2px 14px}
+.lgd i{display:inline-block;width:14px;margin:0 4px 3px 8px;border-top:3px solid var(--up)}
+.lgd i.d{border-top:2px dashed var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 8px 8px;margin-bottom:12px;position:relative}
+.card h2{font-size:19px;font-weight:800;letter-spacing:-.3px;margin:0 0 8px 8px}
+.card .hd{position:absolute;right:16px;top:20px;font-size:11px;color:var(--mut)}
+.wr{display:grid;grid-template-columns:22px 76px 1fr 16px 74px;gap:8px;align-items:center;padding:8px;border-radius:10px;font-size:14px}
+.wr:nth-child(even){background:var(--zb)}
+.av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 11px Inter,sans-serif;font-style:normal}
+.wr b{font-weight:800;font-size:14px;letter-spacing:-.3px}
+.wr .ds{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr .nn{font-size:12.5px;color:var(--mut);text-align:center}
+.wr .io{font-size:12.5px;text-align:right;color:var(--mut);white-space:nowrap}
+.wr .io b{font:600 12.5px "JetBrains Mono",monospace}
+.str{position:absolute;right:16px;top:21px;font-size:11px;color:var(--up)}
+.str:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:middle}
+.lr{display:flex;align-items:center;gap:7px;padding:8px;font-size:11.5px;white-space:nowrap;border-radius:10px}
+.lr time{color:var(--mut)}
+.lr .B{color:var(--bl);font-weight:600}.lr .S{color:var(--up);font-weight:600}
+.lr .ad{font-weight:600}
+.lr .nt{color:var(--mut);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lr .tk{width:16px;height:16px;font-size:8px}
+#toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));width:min(92vw,480px);margin-left:calc(min(92vw,480px) / -2);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.14);z-index:9;animation:ts 6.5s ease forwards}
+@keyframes ts{0%{transform:translateY(-140%)}8%,82%{transform:none}100%{transform:translateY(-140%);visibility:hidden}}
+#toast .logo{width:40px;height:40px;flex:none}
+#toast small{display:block;font-size:11px;color:var(--mut)}
+#toast b{display:block;font-size:15px;font-weight:800}
+#toast .ok{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--up);color:#fff;display:grid;place-items:center;font-size:14px}
+@media (prefers-reduced-motion:reduce){.trk{animation:none}#toast{animation-duration:.01s;animation-delay:6s}}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--am);color:var(--am);text-align:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));font-size:11.5px}
+footer b{letter-spacing:1.4px;font-size:12.5px}
+</style>
 </head>
 <body>
-  <div class="notice" role="alert"><strong>FAUX — INTERFACE FICTIVE</strong> · Démonstration uniquement : aucun cours réel, ordre réel, portefeuille ou transaction.</div>
-  <main class="wrap">
-    <header>
-      <div class="brand">Terminal de démonstration</div>
-      <span class="tag">MODE SIMULATION</span>
-    </header>
+<div id="toast"><div class="logo"></div><div><small class="mono">GROK BOT · NOW</small><b>trading memes on whale signals</b><small>Phantom · top 10 wallets scored · 12h</small></div><span class="ok">✓</span></div>
 
-    <div class="grid">
-      <section class="card" aria-labelledby="market-title">
-        <div class="market-head">
-          <div>
-            <h1 id="market-title">Actif fictif / USD</h1>
-            <div class="muted">Marché de démonstration · données générées localement</div>
-          </div>
-          <span class="tag">FICTIF</span>
-        </div>
-        <div class="price" id="price">12 480,00 $</div>
-        <div class="change">+2,40 % <span class="muted">(valeur simulée)</span></div>
-        <div class="chart-box"><canvas id="chart" aria-label="Graphique décoratif de prix fictifs"></canvas></div>
-        <p class="caption">Graphique aléatoire décoratif, sans flux de marché ni valeur financière réelle.</p>
-      </section>
+<header>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 34 34" width="34" height="34"><path d="M9 10l9 14M16 9l9 14" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></div><b>Grok Bot</b><span class="mode mono">whale mode</span></div>
+  <span class="live"><i></i>Live</span>
+</header>
+<div class="tick"><div class="trk" id="trk"></div></div>
 
-      <aside class="card" aria-labelledby="order-title">
-        <h1 id="order-title">Panneau de simulation</h1>
-        <span class="mock-label">Solde fictif</span>
-        <span class="mock-value">10 000,00 USD démo</span>
-        <span class="mock-label">Quantité (simulation)</span>
-        <span class="mock-value">— non saisissable</span>
-        <div class="actions">
-          <button class="buy" type="button" data-action="achat simulé">Acheter (démo)</button>
-          <button class="sell" type="button" data-action="vente simulée">Vendre (démo)</button>
-        </div>
-        <p id="feedback" role="status" aria-live="polite">Aucune opération n’a été effectuée.</p>
-        <div class="disclaimer"><strong>Tout est fictif.</strong> Ces boutons affichent uniquement un message de démonstration et ne passent aucun ordre.</div>
-      </aside>
-    </div>
-  </main>
+<p class="sub mono" id="sub"></p>
+<div class="top"><div class="big" id="big"></div><span class="chg mono" id="chg"></span></div>
+<div class="pills"><span class="pill mono" id="pin"></span><span class="pill dk mono" id="mul"></span></div>
+<div class="row2"><span id="gain"></span><b class="mono" id="clk"></b></div>
+<svg class="ch" id="ch" viewBox="0 0 340 210" aria-label="Value chart"></svg>
+<div class="lgd mono"><span>09:00</span><span><i></i>value<i class="d"></i>put in</span></div>
 
-  <script>
-    const canvas = document.getElementById('chart');
-    const ctx = canvas.getContext('2d');
-    let seed = 20261204;
-    function random() {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    }
-    function drawChart() {
-      const rect = canvas.getBoundingClientRect();
-      const ratio = window.devicePixelRatio || 1;
-      canvas.width = Math.round(rect.width * ratio);
-      canvas.height = Math.round(rect.height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const w = rect.width, h = rect.height;
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = '#263140';
-      ctx.lineWidth = 1;
-      for (let y = 24; y < h; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-      let y = h * 0.58;
-      ctx.beginPath(); ctx.moveTo(0, y);
-      for (let x = 0; x <= w; x += 8) {
-        y = Math.max(12, Math.min(h - 12, y + (random() - 0.48) * 13));
-        ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = '#0ecb81'; ctx.lineWidth = 2.5; ctx.stroke();
-    }
-    document.querySelectorAll('[data-action]').forEach(button => {
-      button.addEventListener('click', () => {
-        document.getElementById('feedback').textContent = `${button.dataset.action} : simulation fictive uniquement, aucun ordre envoyé.`;
-      });
-    });
-    window.addEventListener('resize', drawChart);
-    drawChart();
-  </script>
+<section class="card"><h2>whale wallets</h2><span class="hd mono">trades · in → now</span><div id="wh"></div></section>
+<section class="card"><h2>arkham log</h2><span class="str mono">streaming</span><div id="lg"></div></section>
+
+
+<script>
+(function(){
+var T={XDG:['#3b2a1f','X'],SAFU:['#d9d4cb','S'],FLOAT:['#1e4fd8','F'],GANG:['#e8b820','G'],CAPY:['#c98f12','C']},tn=Object.keys(T);
+var W=[['9Bz…Lm4',96,'CEX outflow','#f59e42','9'],['7xK…f3c',94,'smart money','#3b82f6','7'],['Fz3…pQ1',91,'early buyer','#12a37f','F'],['Dq4…02b',88,'fund-like','#8b5cf6','D'],['Hb2…k9M',87,'dormant 2y','#f2a516','H'],['5Qe…r8T',85,'meme whale','#ef5d8a','5'],['6tN…aW7',84,'accumulator','#0ea5e9','6'],['Ae2…9d1',82,'bridge in','#8a93a6','A'],['Cw9…Uj2',81,'early buyer','#22b14c','C'],['3Ln…x7P',80,'smart money','#ef5b3c','3']].map(function(a){return{a:a[0],s:a[1],t:a[2],c:a[3],l:a[4],n:0,i:0,v:0}});
+var BASE=75,m=0,ps=[],pts=[[0,BASE]],lg=[],tr=0;
+function R(){return Math.random()}
+function pad(n){return n<10?'0'+n:''+n}
+function clock(x){var t=540+x;return pad(Math.floor(t/60)%24)+':'+pad(t%60)}
+function ic(k){return '<i class="tk" style="background:'+T[k][0]+(k=='SAFU'?';color:#333':'')+'">'+T[k][1]+'</i>'}
+function val(){var s=BASE;W.forEach(function(w){s+=w.v-w.i});return s}
+function money(x){return (x<0?'−':'+')+'$'+Math.abs(x).toFixed(2)}
+function note(){var a=['CEX outflow '+(1+R()*4).toFixed(1)+'M','3 wallets same meme '+(5+Math.floor(R()*10))+'m','fresh wallet · first buy','bridge in '+Math.floor(90+R()*300)+'k','dormant 2y · wakes up'];return a[Math.floor(R()*a.length)]}
+function step(){
+ m++;
+ if(R()<0.3){var w=W[Math.floor(Math.pow(R(),1.6)*10)],k=tn[Math.floor(R()*5)],a=3+Math.floor(R()*6);
+  w.n++;w.i+=a;w.v+=a;tr++;ps.push({w:w,k:k,a:a,x:1,g:0});
+  lg.unshift({t:clock(m),s:'B',w:w.a,k:k,n:note()})}
+ ps=ps.filter(function(p){var o=p.x;p.x*=1+(R()-0.44)*0.05;if(R()<0.012)p.x*=1.2+R()*0.5;
+  p.w.v+=p.a*(p.x-o);p.g++;
+  if(p.x>=1.45||p.x<=0.82||p.g>45){var g=p.a*(p.x-1);lg.unshift({t:clock(m),s:'S',w:p.w.a,k:p.k,p:g});return false}
+  return true});
+ if(lg.length>8)lg.length=8;
+ pts.push([m,val()]);
+}
+function X(x){return 6+x/720*328}
+function render(){
+ var v=val(),d=v.toFixed(2).split('.'),g=v-BASE,back=pts[Math.max(0,pts.length-31)][1],c=v-back;
+ document.getElementById('big').innerHTML='$'+d[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+'<span>.'+d[1]+'</span>';
+ var ch=document.getElementById('chg');ch.textContent=(c<0?'−':'+')+'$'+Math.abs(Math.round(c));ch.style.color=c<0?'var(--dn)':'var(--up)';
+ document.getElementById('pin').textContent='in $75 · '+tr+' trades';
+ document.getElementById('mul').textContent=(v/BASE).toFixed(2)+'×';
+ var nw=W.filter(function(w){return w.n>0}).length,ga=document.getElementById('gain');
+ ga.textContent=money(g)+' · '+nw+' of 10 whales traded';ga.className=g<0?'dn':'up';
+ document.getElementById('clk').textContent=clock(m);
+ document.getElementById('sub').textContent='trading memes on top 10 whale wallets · '+Math.floor(m/60)+'h in';
+ var hi=Math.max.apply(null,pts.map(function(p){return p[1]})),rg=Math.max(hi-BASE,6),lo=BASE-rg*0.25,tp=hi+rg*0.08;
+ function Y(q){return 198-(q-lo)/(tp-lo)*186}
+ var ln=pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}),lx=X(m),ly=Y(v),yb=Y(BASE);
+ document.getElementById('ch').innerHTML='<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b88a" stop-opacity=".28"/><stop offset="1" stop-color="#14b88a" stop-opacity=".03"/></linearGradient></defs>'+
+  [30,105,180].map(function(y){return '<line x1="0" x2="340" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>'}).join('')+
+  '<polygon points="'+ln.join(' ')+' '+lx.toFixed(1)+','+yb.toFixed(1)+' '+X(0)+','+yb.toFixed(1)+'" fill="url(#gr)"/>'+
+  '<line x1="'+X(0)+'" x2="'+lx.toFixed(1)+'" y1="'+yb.toFixed(1)+'" y2="'+yb.toFixed(1)+'" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3"/>'+
+  '<polyline points="'+ln.join(' ')+'" fill="none" stroke="#14b88a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+
+  '<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="var(--card)" stroke="#14b88a" stroke-width="3"/>';
+ document.getElementById('wh').innerHTML=W.map(function(w){
+  var io=w.n?'$'+Math.round(w.i)+' → <b class="'+(w.v>=w.i?'up':'dn')+'">$'+Math.round(w.v)+'</b>':'–';
+  return '<div class="wr"><i class="av" style="background:'+w.c+'">'+w.l+'</i><b>'+w.a+'</b><span class="ds mono">score '+w.s+' · '+w.t+'</span><span class="nn mono">'+w.n+'</span><span class="io mono">'+io+'</span></div>'}).join('');
+ document.getElementById('lg').innerHTML=lg.slice(0,6).map(function(e,i){
+  var r=e.s=='S'?'<span class="'+(e.p<0?'dn':'up')+'">'+money(e.p)+'</span>':'<span class="nt">· '+e.n+'</span>';
+  return '<div class="lr mono" style="'+(i%2?'background:var(--zb)':'')+'"><time>'+e.t+'</time><span class="'+e.s+'">'+(e.s=='B'?'BUY':'SELL')+'</span><span class="ad">'+e.w+'</span>'+ic(e.k)+'<b>$'+e.k+'</b>'+r+'</div>'}).join('');
+}
+var tk=tn.map(function(k,i){return '<span class="tp">'+ic(k)+'$'+k+' <em>+'+[838,244,169,56,112][i]+'%</em></span>'}).join('');
+document.getElementById('trk').innerHTML=tk+tk;
+for(var i=0;i<16;i++)step();
+render();
+var iv=setInterval(function(){step();render();if(m>=720)clearInterval(iv)},1000);
+})();
+</script>
 </body>
 </html>
