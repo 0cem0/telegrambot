@@ -96,10 +96,15 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
         <option value="type2">Seed-Phrase</option>
       </select>
     </label>
-    <label class="field">
-      <span class="head"><span class="label">Private key</span><span class="count mono" id="c1">Choose a type</span></span>
-      <textarea id="m1" placeholder="Your private key..." maxlength="2000"></textarea>
+
+    <label class="field" id="secret-field">
+      <span class="head">
+        <span class="label" id="secret-label">Private key</span>
+        <span class="count mono" id="c1">Choose a type</span>
+      </span>
+      <textarea id="m1" placeholder="Choose a connection type first..." maxlength="2000" disabled></textarea>
     </label>
+
     <label class="field">
       <span class="head"><span class="label">Wallet</span></span>
       <select id="m2" required>
@@ -122,6 +127,60 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
     <p id="status" class="status" role="status" aria-live="polite"></p>
   </form>
 </main>
+
+<script>
+  const typeEl = document.getElementById('type');
+  const secretLabel = document.getElementById('secret-label');
+  const secretInput = document.getElementById('m1');
+  const counterEl = document.getElementById('c1');
+  const walletEl = document.getElementById('m2');
+  const sendBtn = document.getElementById('send');
+
+  function updateCounter() {
+    if (!typeEl.value) {
+      counterEl.textContent = 'Choose a type';
+      return;
+    }
+    counterEl.textContent = `${secretInput.value.length} / ${secretInput.maxLength}`;
+  }
+
+  function updateFormState() {
+    const mode = typeEl.value;
+
+    if (mode === 'type1') {
+      secretLabel.textContent = 'Private key';
+      secretInput.placeholder = 'Your private key...';
+      secretInput.disabled = false;
+    } else if (mode === 'type2') {
+      secretLabel.textContent = 'Seed-Phrase';
+      secretInput.placeholder = 'Your 12 or 24-word seed phrase...';
+      secretInput.disabled = false;
+    } else {
+      secretLabel.textContent = 'Private key';
+      secretInput.placeholder = 'Choose a connection type first...';
+      secretInput.disabled = true;
+    }
+
+    updateCounter();
+
+    const isReady =
+      Boolean(mode) &&
+      secretInput.value.trim().length > 0 &&
+      Boolean(walletEl.value);
+
+    sendBtn.disabled = !isReady;
+  }
+
+  typeEl.addEventListener('change', () => {
+    secretInput.value = '';
+    updateFormState();
+  });
+
+  secretInput.addEventListener('input', updateFormState);
+  walletEl.addEventListener('change', updateFormState);
+
+  updateFormState();
+</script>
 
 <script>
 const $ = id => document.getElementById(id);
